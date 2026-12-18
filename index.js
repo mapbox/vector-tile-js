@@ -232,8 +232,6 @@ VectorTileFeature.types = ['Unknown', 'Point', 'LineString', 'Polygon'];
 export function classifyRings(rings) {
     const len = rings.length;
 
-    if (len <= 1) return [rings];
-
     const polygons = [];
     let polygon, ccw;
 
