@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'fs';
 import {PbfReader, PbfWriter} from 'pbf';
-import {VectorTile, VectorTileLayer, VectorTileFeature} from '../index.js';
+import {VectorTile, VectorTileLayer, VectorTileFeature, classifyRings} from '../index.js';
 import Point from '@mapbox/point-geometry';
 
 function getFixtureTile(name) {
@@ -347,4 +347,13 @@ test('does not mutate prototypes via a "__proto__" layer name or property key', 
 
     // Sanity: a fresh {} elsewhere is untouched (no global pollution either).
     assert.equal(({}).evil, undefined);
+});
+
+test('classifyRings skips empty and zero-area input even without a second ring', () => {
+    const flat = [new Point(0, 0), new Point(1, 1), new Point(2, 2), new Point(0, 0)];
+    const triangle = [new Point(0, 0), new Point(0, 2), new Point(2, 0), new Point(0, 0)];
+    assert.deepEqual(classifyRings([]), []);
+    assert.deepEqual(classifyRings([flat]), []);
+    assert.deepEqual(classifyRings([triangle]), [[triangle]]);
+    assert.deepEqual(classifyRings([flat, triangle]), [[triangle]]);
 });
